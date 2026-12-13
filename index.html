@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Dragon Realms — EXLORD GAMES</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body data-screen="splash">
+  <div id="stage"></div>
+
+  <div id="ui">
+    <!-- ============ SPLASH ============ -->
+    <section id="splash" class="screen visible">
+      <div class="splash-inner">
+        <div class="studio">EXLORD GAMES <span>sunar</span></div>
+        <h1 class="logo">DRAGON<br /><span>REALMS</span></h1>
+        <p class="tagline">486 ejderha · 5 diyar · avcılardan kaç!</p>
+        <button class="btn primary big" data-act="enter" id="enter-btn" disabled>Yükleniyor…</button>
+        <p class="small-note">Ses için tıkla · en iyi deneyim için klavye + fare</p>
+      </div>
+    </section>
+
+    <!-- ============ MAIN MENU ============ -->
+    <section id="menu" class="screen">
+      <header class="topbar">
+        <div class="brand">DRAGON <span>REALMS</span></div>
+        <div class="coins"><span class="coin-ico">🪙</span><b class="coins-total">0</b></div>
+      </header>
+      <div class="menu-left">
+        <div id="menu-dragon" class="panel"></div>
+        <div class="menu-buttons">
+          <button class="btn primary big" data-go="biomes">🐉 UÇ!</button>
+          <button class="btn" data-go="hangar">🏰 Ejderha Hangarı</button>
+          <div class="row">
+            <button class="btn" data-go="help">❓ Nasıl Oynanır</button>
+            <button class="btn" data-go="settings">⚙️ Ayarlar</button>
+          </div>
+        </div>
+        <p id="menu-hint" class="hint"></p>
+        <div id="menu-stats" class="menu-stats"></div>
+      </div>
+      <footer class="studio-footer">EXLORD GAMES · Tarayıcı sürümü v0.1</footer>
+    </section>
+
+    <!-- ============ BIOME SELECT ============ -->
+    <section id="biomes" class="screen">
+      <header class="topbar">
+        <button class="btn back" data-go="menu">← Geri</button>
+        <h2>Nereye uçalım?</h2>
+        <div class="coins"><span class="coin-ico">🪙</span><b class="coins-total">0</b></div>
+      </header>
+      <div id="biome-cards" class="biome-cards"></div>
+      <p class="hint center">Meyve topla 🍉 · avcılardan kaç 🏹 · kaçış kapısından geç 🌀 → altınlar kasaya!</p>
+    </section>
+
+    <!-- ============ HANGAR / SHOP ============ -->
+    <section id="hangar" class="screen">
+      <header class="topbar">
+        <button class="btn back" data-go="menu">← Geri</button>
+        <h2>Ejderha Hangarı</h2>
+        <div class="coins"><span class="coin-ico">🪙</span><b class="coins-total">0</b></div>
+      </header>
+      <div class="hangar-wrap">
+        <div class="hangar-list panel">
+          <div id="hangar-filters" class="filters">
+            <input id="hangar-search" type="search" placeholder="Ara (ad veya #)" />
+            <select name="owned">
+              <option value="all">Tümü</option>
+              <option value="owned">Sahip olduklarım</option>
+              <option value="buyable">Alabileceklerim</option>
+            </select>
+            <select name="biome">
+              <option value="all">Tüm diyarlar</option>
+              <option value="WinterForest">Kış Ormanı</option>
+              <option value="Volcano">Volkan</option>
+              <option value="SkyIslands">Gökyüzü Adaları</option>
+              <option value="Ocean">Okyanus</option>
+              <option value="Space">Uzay</option>
+            </select>
+            <select name="rarity">
+              <option value="all">Tüm nadirlikler</option>
+              <option value="1">★ Sıradan</option>
+              <option value="2">★★ Nadir</option>
+              <option value="3">★★★ Epik</option>
+              <option value="4">★★★★ Efsanevi</option>
+              <option value="5">★★★★★ Mitik</option>
+            </select>
+            <select name="sort">
+              <option value="id">Sıra no</option>
+              <option value="price">Fiyat</option>
+              <option value="power">Güç</option>
+              <option value="speed">Hız</option>
+            </select>
+            <span id="hangar-count" class="count"></span>
+          </div>
+          <div id="hangar-grid" class="hangar-grid"></div>
+        </div>
+        <div id="hangar-detail" class="panel hangar-detail"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="settings" class="screen">
+      <div class="panel dialog">
+        <h2>⚙️ Ayarlar</h2>
+        <label>Fare hassasiyeti <input type="range" name="sensitivity" min="0.3" max="2.5" step="0.05" /></label>
+        <label class="check"><input type="checkbox" name="invertY" /> Fareyi ters çevir (yukarı = aşağı)</label>
+        <label>Ses <input type="range" name="volume" min="0" max="1" step="0.05" /></label>
+        <label>Müzik <input type="range" name="music" min="0" max="1" step="0.05" /></label>
+        <label>Grafik kalitesi
+          <select name="quality">
+            <option value="auto">Otomatik</option>
+            <option value="low">Düşük (hızlı)</option>
+            <option value="medium">Orta</option>
+            <option value="high">Yüksek (güzel)</option>
+          </select>
+        </label>
+        <label>Başlangıç kamerası
+          <select name="camera">
+            <option value="fp">Ejderha gözü (birinci şahıs)</option>
+            <option value="tp">Takip kamerası (arkadan)</option>
+          </select>
+        </label>
+        <div class="row">
+          <button class="btn danger" data-act="reset">Tüm ilerlemeyi sıfırla</button>
+          <button class="btn primary" data-act="back-from-settings">Tamam</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HELP ============ -->
+    <section id="help" class="screen">
+      <div class="panel dialog wide">
+        <h2>❓ Nasıl Oynanır</h2>
+        <div class="help-grid">
+          <div>
+            <h3>🎯 Amaç</h3>
+            <ul>
+              <li>🍉 <b>Ejder meyvelerini</b> topla. Altın çantana girer, canını da biraz doldurur. Altın meyveler 5 kat değerli!</li>
+              <li>🏹 <b>Avcılar</b> seni kovalar. Pervaneli avcılar ok atar, zıpkın zeplinleri uzaktan nişan alır. Ateş topunla düşür!</li>
+              <li>🌀 8 meyve topladığında (ya da 75 saniye sonra) <b>kaçış kapısı</b> açılır. Mavi ışık sütununu takip et ve halkanın içinden geç.</li>
+              <li>💰 Kaçarsan çantadaki tüm altın + bonus kasaya girer. Yakalanırsan yarısı kalır.</li>
+              <li>🏰 Altınlarla hangardan yeni ejderhalar al. 486 ejderhanın hepsinin rengi, kanadı, boynuzu ve özel yeteneği farklı!</li>
+            </ul>
+          </div>
+          <div>
+            <h3>🎮 Kontroller</h3>
+            <table class="keys">
+              <tr><td><kbd>Fare</kbd></td><td>Yön ver (tıklayınca fare kilitlenir)</td></tr>
+              <tr><td><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></td><td>Burnu yukarı / aşağı</td></tr>
+              <tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Sola / sağa dön (yatarak)</td></tr>
+              <tr><td><kbd>Shift</kbd></td><td>Hızlan (enerji harcar)</td></tr>
+              <tr><td><kbd>Space</kbd> / <kbd>C</kbd></td><td>Yüksel / alçal</td></tr>
+              <tr><td><kbd>Sol tık</kbd> / <kbd>F</kbd></td><td>Ateş topu</td></tr>
+              <tr><td><kbd>Sağ tık</kbd> / <kbd>Q</kbd></td><td>Özel yetenek</td></tr>
+              <tr><td><kbd>E</kbd></td><td>Kükre (yakındaki avcıları iter)</td></tr>
+              <tr><td><kbd>V</kbd></td><td>Kamera: göz ↔ takip</td></tr>
+              <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Duraklat</td></tr>
+            </table>
+            <p class="hint">Dokunmatik ekranda: sol joystick ile yön, sağdaki tuşlarla ateş/yetenek/hız.</p>
+          </div>
+        </div>
+        <button class="btn primary" data-act="help-back">Anladım!</button>
+      </div>
+    </section>
+
+    <!-- ============ LOADING / READY ============ -->
+    <section id="loading" class="screen">
+      <div class="panel dialog center">
+        <div class="spinner"></div>
+        <h2 id="loading-title">Diyar hazırlanıyor…</h2>
+        <p id="loading-tip" class="hint"></p>
+      </div>
+    </section>
+    <section id="ready" class="screen">
+      <div class="panel dialog center">
+        <h2 id="ready-title">Hazır mısın?</h2>
+        <p class="hint">Fare ile yön ver · Sol tık ateş · Shift hızlan · Q yetenek</p>
+        <button class="btn primary big" data-act="go">🐉 Kalkış!</button>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section id="pause" class="screen">
+      <div class="panel dialog center">
+        <h2>⏸️ Duraklatıldı</h2>
+        <button class="btn primary big" data-act="resume">▶ Devam Et</button>
+        <button class="btn" data-act="pause-help">❓ Kontroller</button>
+        <button class="btn danger" data-act="quit">Uçuşu bitir (çantanın yarısı kalır)</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section id="results" class="screen">
+      <div class="panel dialog center results">
+        <div id="results-body"></div>
+        <div class="row">
+          <button class="btn primary big" data-act="again">🔁 Tekrar Uç</button>
+          <button class="btn" data-go="hangar">🏰 Hangar</button>
+          <button class="btn" data-go="menu">🏠 Ana Menü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud">
+      <div class="hud-tl">
+        <div id="hud-name" class="hud-name"></div>
+        <div id="hp-bar" class="hbar hp"><i></i><span id="hp-txt"></span></div>
+        <div id="en-bar" class="hbar en"><i></i><span>⚡ Enerji</span></div>
+        <div id="status-fx" class="status-fx"></div>
+      </div>
+      <div class="hud-tc">
+        <div class="bag">🎒 <b id="bag">0</b></div>
+        <div id="gate-status" class="gate-status"></div>
+      </div>
+      <div class="hud-tr">
+        <div class="pill">⏱️ <b id="timer">0:00</b></div>
+        <div class="pill">🏹 <b id="hunters-count">0</b> avcı</div>
+        <div class="pill" id="hud-biome"></div>
+      </div>
+      <div id="hud-ability" class="hud-ability">
+        <div class="ring"><span class="aicon"></span><span class="cdnum"></span></div>
+        <div class="aname"></div>
+        <kbd>Q</kbd>
+      </div>
+      <div class="hud-br">
+        <canvas id="radar" width="170" height="170"></canvas>
+        <div id="altitude" class="altitude"></div>
+      </div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div id="hitmarker"></div>
+      <div id="gate-arrow">🌀</div>
+      <div id="toasts"></div>
+      <div id="popups"></div>
+      <div id="warn-banner"></div>
+      <div id="controls-hint">
+        <b>Kontroller</b>
+        <span><kbd>Fare</kbd> yön</span><span><kbd>W/S</kbd> burun</span><span><kbd>A/D</kbd> dönüş</span>
+        <span><kbd>Shift</kbd> hız</span><span><kbd>Space/C</kbd> yüksel/alçal</span>
+        <span><kbd>Sol tık</kbd> ateş</span><span><kbd>Q</kbd> yetenek</span><span><kbd>E</kbd> kükre</span><span><kbd>V</kbd> kamera</span>
+      </div>
+    </div>
+    <div id="vignette"></div>
+    <div id="dmg-dir"></div>
+    <div id="flash"></div>
+
+    <!-- ============ TOUCH ============ -->
+    <div id="touch">
+      <div class="touch-stick"><div class="touch-knob"></div></div>
+      <div class="touch-buttons">
+        <button data-touch="fire" class="tb fire">🔥</button>
+        <button data-touch="ability" class="tb ability">✨</button>
+        <button data-touch="boost" class="tb boost">⚡</button>
+        <button data-touch="up" class="tb up">⬆</button>
+        <button data-touch="down" class="tb down">⬇</button>
+      </div>
+      <button class="tb pause" data-act="pause">⏸</button>
+    </div>
+  </div>
+
+  <noscript>Bu oyun için JavaScript gerekli.</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

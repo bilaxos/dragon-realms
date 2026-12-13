@@ -1,0 +1,11 @@
+{
+  "name": "dragon-realms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dragon Realms (EXLORD GAMES) — Three.js tarayıcı prototipi",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs 8080"
+  },
+  "comment": "Three.js r187 vendor/three/ altına kopyalandı; çalıştırmak için npm install gerekmez."
+}
